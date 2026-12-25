@@ -351,14 +351,25 @@ input[type="checkbox"] {
     color: #ffffff;
 }
 
+.app-header h1 {
+    font-size: 1.7em;
+    font-weight: 300;
+    letter-spacing: -0.5px;
+}
+
+/* 返回按钮与主页右上角导航按钮样式一致 */
 .header-link {
-    color: #ffffff;
-    font-size: 0.875rem;
-    font-weight: 500;
+    background: var(--surface);
+    color: var(--brand);
+    font-size: 0.95rem;
+    font-weight: 700;
+    padding: 10px 20px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
 }
 
 .header-link:hover {
-    background: rgba(255, 255, 255, 0.14);
+    background: var(--brand-soft);
 }
 
 .tool-options-panel {
@@ -388,14 +399,14 @@ input[type="checkbox"] {
 }
 
 .save-btn {
-    background: var(--accent);
+    background: var(--brand);
     color: #ffffff;
     font-weight: 600;
     border-radius: var(--radius);
 }
 
 .save-btn:hover {
-    background: var(--accent-hover);
+    background: var(--brand-hover);
 }
 
 #pagePreviewPanel h2 {
@@ -411,25 +422,104 @@ input[type="checkbox"] {
     background: #D6DEE6;
 }
 
-/* 上传提示卡片与按钮 */
+/* 上传提示：与主页上传区域样式完全一致 */
 .upload-prompt-card {
     background: var(--surface);
-    border-color: var(--brand-border);
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 25px 30px;
+    min-height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     color: var(--text);
+    transition: all 0.3s ease;
 }
 
-.upload-prompt-card:hover {
+.upload-prompt-card:hover,
+#uploadPrompt.drag-over .upload-prompt-card {
     border-color: var(--brand);
+    background: var(--brand-soft);
     box-shadow: var(--shadow-md);
 }
 
-.upload-prompt-btn {
-    background: var(--brand);
-    color: #ffffff;
+.upload-prompt-card .upload-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
 }
 
-.upload-prompt-btn:hover {
+.upload-prompt-card .upload-icon {
+    font-size: 2.5em;
+    color: var(--brand);
+}
+
+.upload-prompt-card .upload-text-main {
+    font-size: 1.1em;
+    color: var(--text);
+    font-weight: 600;
+}
+
+.upload-prompt-card .upload-text-sub {
+    font-size: 0.85em;
+    color: var(--text-muted);
+}
+
+.upload-prompt-card .upload-divider {
+    position: relative;
+    width: 100%;
+    text-align: center;
+    margin: 5px 0;
+}
+
+.upload-prompt-card .upload-divider::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--border);
+}
+
+.upload-prompt-card .upload-divider span {
+    background: var(--surface);
+    padding: 0 20px;
+    color: var(--text-muted);
+    font-size: 0.9em;
+    font-weight: 500;
+    position: relative;
+}
+
+.upload-prompt-card .upload-btn {
+    background: var(--brand);
+    color: #ffffff;
+    padding: 10px 24px;
+    border-radius: var(--radius);
+    font-size: 0.95em;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.25s ease;
+    box-shadow: var(--shadow-sm);
+}
+
+.upload-prompt-card .upload-btn:hover {
     background: var(--brand-hover);
+    box-shadow: var(--shadow-md);
+}
+
+.upload-prompt-card .upload-hint {
+    font-size: 0.85em;
+    color: var(--text-muted);
+}
+
+#loadingOverlay .animate-spin {
+    border-top-color: var(--brand);
 }
 
 /* 覆盖工具面板中的默认蓝色 Tailwind 控件色 */
@@ -446,4 +536,10 @@ input[type="checkbox"] {
 .tool-options-panel .text-gray-700,
 #pagePreviewPanel .text-gray-700 {
     color: var(--text) !important;
+}
+
+.tool-options-panel .hover\:bg-blue-50:hover,
+.tool-options-panel .hover\:border-blue-400:hover {
+    background: var(--brand-soft) !important;
+    border-color: var(--brand-border) !important;
 }

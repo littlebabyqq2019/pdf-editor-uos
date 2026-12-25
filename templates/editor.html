@@ -21,7 +21,8 @@
     <script src="/editor/static/js/Sortable.min.js"></script>
     
     <!-- 自定义样式 -->
-    <link rel="stylesheet" href="/editor/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/all.min.css">
+    <link rel="stylesheet" href="/editor/static/css/style.css?v=1.6.3">
     
     <style>
         body {
@@ -39,13 +40,13 @@
         <div class="app-header shadow-sm px-4 py-3 flex items-center justify-between">
             <!-- 左侧：Logo -->
             <div class="flex items-center space-x-4">
-                <a href="/" class="header-link px-4 py-2 rounded-lg transition flex items-center space-x-2" title="返回主页">
+                <a href="/" class="header-link flex items-center space-x-2" title="返回主页">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
                     </svg>
                     <span class="text-sm font-medium">返回</span>
                 </a>
-                <h1 class="text-xl font-bold text-white flex items-center space-x-2">
+                <h1 class="text-xl text-white flex items-center space-x-2">
                     <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
                         <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clip-rule="evenodd"></path>
                     </svg>
@@ -143,7 +144,7 @@
             
             <!-- 右侧：保存按钮 -->
             <div class="flex items-center space-x-2">
-                <button id="savePdfBtn" class="save-btn px-8 py-3 rounded-lg flex items-center space-x-2 transition hidden">
+                <button id="savePdfBtn" class="save-btn flex items-center space-x-2 hidden">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
                     </svg>
@@ -243,21 +244,21 @@
             <div class="flex-1 overflow-hidden relative" style="background: var(--bg);">
                 <!-- 上传提示 -->
                 <div id="uploadPrompt" class="absolute inset-0 flex items-center justify-center">
-                    <div class="upload-prompt-card text-center p-12 rounded-2xl border-3 border-dashed transition-all" style="width: 550px; border-width: 2px;">
-                        <!-- 紫色文档图标 -->
-                        <div class="mb-6">
-                            <svg class="w-24 h-24 mx-auto text-blue-400" fill="currentColor" viewBox="0 0 20 20">
-                                <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"></path>
-                            </svg>
+                    <div class="upload-prompt-card" style="width: 550px;">
+                        <div class="upload-content">
+                            <div class="upload-icon">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                            </div>
+                            <div class="upload-text-main">拖拽文件到此处上传</div>
+                            <div class="upload-text-sub">支持PDF文件（最大 50MB）</div>
+                            <div class="upload-divider"><span>或</span></div>
+                            <label class="upload-btn" for="pdfUploadDrop">
+                                <i class="fas fa-folder-open"></i>
+                                <span>选择文件</span>
+                            </label>
                         </div>
-                        <h3 class="text-3xl font-bold text-gray-800 mb-4">上传PDF文件</h3>
-                        <p class="text-gray-600 mb-8 text-lg">拖拽文件到这里，或点击选择文件</p>
-                        <label class="cursor-pointer inline-block">
-                            <input type="file" id="pdfUploadDrop" accept="application/pdf" class="hidden">
-                        <span class="upload-prompt-btn px-10 py-4 rounded-lg inline-block transition font-semibold text-lg">选择文件</span>
-                        </label>
-                        <p class="text-sm text-gray-500 mt-6 font-medium">最大支持 50MB</p>
                     </div>
+                    <input type="file" id="pdfUploadDrop" accept="application/pdf" style="display: none;">
                 </div>
                 
                 <!-- 编辑画布容器 -->
@@ -305,10 +306,10 @@
     </div>
     
     <!-- JavaScript -->
-    <script src="/editor/static/js/app.js?v=1.6.2"></script>
-    <script src="/editor/static/js/pdfHandler.js?v=1.6.2"></script>
+    <script src="/editor/static/js/app.js?v=1.6.3"></script>
+    <script src="/editor/static/js/pdfHandler.js?v=1.6.3"></script>
     <script src="/editor/static/js/editor.js"></script>
     <script src="/editor/static/js/ruler.js"></script>
-    <script src="/editor/static/js/pdfGenerator.js?v=1.6.2"></script>
+    <script src="/editor/static/js/pdfGenerator.js?v=1.6.3"></script>
 </body>
 </html>
