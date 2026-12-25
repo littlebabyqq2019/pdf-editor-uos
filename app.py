@@ -5,7 +5,7 @@ PDF编辑工具集成应用
 """
 
 # 版本信息
-VERSION = "1.6.0"
+VERSION = "1.6.1"
 VERSION_DATE = "2026-12-25"
 
 from flask import Flask, render_template, request, jsonify, send_file, session, send_from_directory

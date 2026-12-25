@@ -650,35 +650,29 @@
             background: var(--brand-soft);
             box-shadow: var(--shadow-md);
         }
-        .buttons-grid .function-btn.primary {
-            background: var(--brand);
-            color: #ffffff;
-            border-color: var(--brand);
+        /* 所有功能按钮统一无底色，仅通过图标颜色区分重点 */
+        .buttons-grid .function-btn.primary,
+        .buttons-grid .function-btn.accent {
+            background: var(--surface);
+            color: var(--text);
+            border-color: var(--border);
         }
         .buttons-grid .function-btn.primary i {
-            color: #ffffff;
-        }
-        .buttons-grid .function-btn.primary:hover {
-            background: var(--brand-hover);
-            border-color: var(--brand-hover);
-        }
-        .buttons-grid .function-btn.accent {
-            background: var(--accent);
-            color: #ffffff;
-            border-color: var(--accent);
+            color: var(--brand);
         }
         .buttons-grid .function-btn.accent i {
-            color: #ffffff;
+            color: var(--accent);
         }
+        .buttons-grid .function-btn.primary:hover,
         .buttons-grid .function-btn.accent:hover {
-            background: var(--accent-hover);
-            border-color: var(--accent-hover);
+            background: var(--brand-soft);
+            border-color: var(--brand-border);
         }
         /* 页码高亮：与解析按钮风格一致 */
         button[data-pg].chip-active {
             background: var(--brand) !important;
             color: #ffffff !important;
-            border-color: rgba(108, 92, 231, 0.6) !important;
+            border-color: var(--brand-border) !important;
             box-shadow: 0 4px 15px var(--shadow-md) !important;
         }
         button[data-pg].chip-active:hover {
