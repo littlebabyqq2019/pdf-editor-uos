@@ -31,15 +31,15 @@
         }
     </style>
 </head>
-<body class="bg-gray-50">
+<body style="background: var(--bg);">
     <!-- 主容器 -->
     <div id="app" class="h-screen flex flex-col">
         
         <!-- 顶部工具栏 -->
-        <div class="shadow-md px-4 py-3 flex items-center justify-between" style="background: linear-gradient(to right, #3b82f6, #c4b5fd);">
+        <div class="app-header shadow-sm px-4 py-3 flex items-center justify-between">
             <!-- 左侧：Logo -->
             <div class="flex items-center space-x-4">
-                <a href="/" class="text-white px-4 py-2 rounded-lg hover:bg-white hover:bg-opacity-20 transition flex items-center space-x-2" title="返回主页">
+                <a href="/" class="header-link px-4 py-2 rounded-lg transition flex items-center space-x-2" title="返回主页">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
                     </svg>
@@ -143,7 +143,7 @@
             
             <!-- 右侧：保存按钮 -->
             <div class="flex items-center space-x-2">
-                <button id="savePdfBtn" class="text-white px-8 py-3 rounded-lg flex items-center space-x-2 transition hidden shadow-lg hover:shadow-xl" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); font-weight: 600;">
+                <button id="savePdfBtn" class="save-btn px-8 py-3 rounded-lg flex items-center space-x-2 transition hidden">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
                     </svg>
@@ -153,7 +153,7 @@
         </div>
         
         <!-- 文字工具属性面板 -->
-        <div id="textToolbar" class="bg-gradient-to-r from-blue-50 to-purple-50 border-b-2 border-blue-200 px-6 py-4 flex items-center justify-center space-x-6 hidden shadow-sm">
+        <div id="textToolbar" class="tool-options-panel px-6 py-4 flex items-center justify-center space-x-6 hidden">
             <label class="flex items-center space-x-2">
                 <span class="text-sm font-semibold text-gray-700">字体:</span>
                 <select id="fontFamily" class="border-2 border-gray-300 rounded-lg px-3 py-2 text-sm focus:border-blue-500 focus:outline-none transition">
@@ -187,7 +187,7 @@
         </div>
         
         <!-- 下划线工具属性面板 -->
-        <div id="underlineToolbar" class="bg-gradient-to-r from-blue-50 to-purple-50 border-b-2 border-blue-200 px-6 py-4 flex items-center justify-center space-x-6 hidden shadow-sm">
+        <div id="underlineToolbar" class="tool-options-panel px-6 py-4 flex items-center justify-center space-x-6 hidden">
             <label class="flex items-center space-x-2">
                 <span class="text-sm font-semibold text-gray-700">颜色:</span>
                 <input type="color" id="underlineColor" value="#000000" class="border-2 border-gray-300 rounded-lg h-10 w-16 cursor-pointer">
@@ -200,7 +200,7 @@
         </div>
         
         <!-- 形状工具属性面板 -->
-        <div id="shapeToolbar" class="bg-gradient-to-r from-blue-50 to-purple-50 border-b-2 border-blue-200 px-6 py-4 flex items-center justify-center space-x-6 hidden shadow-sm">
+        <div id="shapeToolbar" class="tool-options-panel px-6 py-4 flex items-center justify-center space-x-6 hidden">
             <label class="flex items-center space-x-2">
                 <span class="text-sm font-semibold text-gray-700">形状:</span>
                 <select id="shapeType" class="border-2 border-gray-300 rounded-lg px-3 py-2 text-sm focus:border-blue-500 focus:outline-none transition">
@@ -230,7 +230,7 @@
         <div class="flex-1 flex overflow-hidden">
             
             <!-- 左侧：页面预览 -->
-            <div id="pagePreviewPanel" class="w-64 bg-white border-r border-gray-200 overflow-y-auto hidden">
+            <div id="pagePreviewPanel" class="w-64 border-r overflow-y-auto hidden" style="background: var(--surface); border-color: var(--border);">
                 <div class="p-4">
                     <h2 class="text-lg font-semibold mb-4 text-gray-700">页面预览</h2>
                     <div id="pagesList" class="space-y-2">
@@ -240,10 +240,10 @@
             </div>
             
             <!-- 中间：编辑区域 -->
-            <div class="flex-1 bg-gray-200 overflow-hidden relative">
+            <div class="flex-1 overflow-hidden relative" style="background: var(--bg);">
                 <!-- 上传提示 -->
                 <div id="uploadPrompt" class="absolute inset-0 flex items-center justify-center">
-                    <div class="text-center p-12 bg-white rounded-3xl border-3 border-dashed border-blue-300 hover:border-blue-400 transition-all duration-300 hover:shadow-2xl" style="width: 550px; border-width: 3px;">
+                    <div class="upload-prompt-card text-center p-12 rounded-2xl border-3 border-dashed transition-all" style="width: 550px; border-width: 2px;">
                         <!-- 紫色文档图标 -->
                         <div class="mb-6">
                             <svg class="w-24 h-24 mx-auto text-blue-400" fill="currentColor" viewBox="0 0 20 20">
@@ -254,7 +254,7 @@
                         <p class="text-gray-600 mb-8 text-lg">拖拽文件到这里，或点击选择文件</p>
                         <label class="cursor-pointer inline-block">
                             <input type="file" id="pdfUploadDrop" accept="application/pdf" class="hidden">
-                            <span class="text-white px-10 py-4 rounded-xl inline-block transition font-semibold text-lg shadow-lg hover:shadow-xl transform hover:scale-105" style="background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);">选择文件</span>
+                        <span class="upload-prompt-btn px-10 py-4 rounded-lg inline-block transition font-semibold text-lg">选择文件</span>
                         </label>
                         <p class="text-sm text-gray-500 mt-6 font-medium">最大支持 50MB</p>
                     </div>
@@ -305,10 +305,10 @@
     </div>
     
     <!-- JavaScript -->
-    <script src="/editor/static/js/app.js?v=1.5.1"></script>
-    <script src="/editor/static/js/pdfHandler.js?v=1.5.1"></script>
+    <script src="/editor/static/js/app.js?v=1.6.0"></script>
+    <script src="/editor/static/js/pdfHandler.js?v=1.6.0"></script>
     <script src="/editor/static/js/editor.js"></script>
     <script src="/editor/static/js/ruler.js"></script>
-    <script src="/editor/static/js/pdfGenerator.js?v=1.5.1"></script>
+    <script src="/editor/static/js/pdfGenerator.js?v=1.6.0"></script>
 </body>
 </html>

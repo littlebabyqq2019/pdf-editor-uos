@@ -5,7 +5,7 @@ PDF编辑工具集成应用
 """
 
 # 版本信息
-VERSION = "1.5.1"
+VERSION = "1.6.0"
 VERSION_DATE = "2026-12-25"
 
 from flask import Flask, render_template, request, jsonify, send_file, session, send_from_directory
@@ -36,7 +36,7 @@ pdf_new_path = os.path.join(os.path.dirname(__file__), 'pdf-new')
 sys.path.insert(0, pdf_new_path)
 
 from pdf_processor import PDFProcessor
-from image_processor import ImageProcessor
+from image_processor import ImageProcessor, DEFAULT_BACKGROUND_CONFIG, BACKGROUND_PRESETS
 from file_manager import FileManager
 from watermark_processor import WatermarkProcessor
 
@@ -139,6 +139,34 @@ watermark_processor = WatermarkProcessor()
 # 水印预设与配置持久化存储（存放在config目录，支持Docker挂载）
 WATERMARK_PRESETS_FILE = os.path.join(CONFIG_FOLDER, 'watermark_presets.json')
 WATERMARK_CONFIG_FILE = os.path.join(CONFIG_FOLDER, 'watermark_config.json')
+BACKGROUND_CONFIG_FILE = os.path.join(CONFIG_FOLDER, 'background_config.json')
+
+def _load_background_config():
+    """加载去背景处理配置"""
+    config = dict(DEFAULT_BACKGROUND_CONFIG)
+    if os.path.exists(BACKGROUND_CONFIG_FILE):
+        try:
+            import json
+            with open(BACKGROUND_CONFIG_FILE, 'r', encoding='utf-8') as f:
+                saved = json.load(f)
+            if isinstance(saved, dict):
+                config.update({k: v for k, v in saved.items() if k in DEFAULT_BACKGROUND_CONFIG})
+        except Exception as e:
+            print(f"[WARNING] 加载去背景配置失败: {e}")
+    return config
+
+def _save_background_config(config):
+    """保存去背景处理配置"""
+    try:
+        import json
+        cleaned = dict(DEFAULT_BACKGROUND_CONFIG)
+        cleaned.update({k: v for k, v in config.items() if k in DEFAULT_BACKGROUND_CONFIG})
+        with open(BACKGROUND_CONFIG_FILE, 'w', encoding='utf-8') as f:
+            json.dump(cleaned, f, ensure_ascii=False, indent=2)
+        return True
+    except Exception as e:
+        print(f"[ERROR] 保存去背景配置失败: {e}")
+        return False
 
 def _load_watermark_config():
     """加载全局水印配置"""
@@ -542,7 +570,7 @@ def process_files():
         elif action == 'convert_then_remove':
             result = pdf_processor.convert_then_remove_header_seal(session_id, files)
         elif action == 'remove_background':
-            result = image_processor.remove_background(session_id, files)
+            result = image_processor.remove_background(session_id, files, _load_background_config())
         elif action == 'convert_to_word':
             result = pdf_processor.convert_to_word(session_id, files)
         elif action == 'images_to_pdf':
@@ -587,7 +615,7 @@ def _run_process_job(job_id, session_id, action, file_order):
         elif action == 'convert_then_remove':
             result = pdf_processor.convert_then_remove_header_seal(session_id, files)
         elif action == 'remove_background':
-            result = image_processor.remove_background(session_id, files)
+            result = image_processor.remove_background(session_id, files, _load_background_config())
         elif action == 'convert_to_word':
             result = pdf_processor.convert_to_word(session_id, files)
         elif action == 'images_to_pdf':
@@ -681,6 +709,42 @@ def save_watermark_config():
             return jsonify({'success': True, 'config': config})
         else:
             return jsonify({'error': '保存失败'}), 500
+    except Exception as e:
+        return jsonify({'error': f'保存失败: {e}'}), 500
+
+@app.route('/background/config', methods=['GET'])
+def get_background_config():
+    """获取去背景设置与预设"""
+    try:
+        return jsonify({
+            'success': True,
+            'config': _load_background_config(),
+            'presets': BACKGROUND_PRESETS
+        })
+    except Exception as e:
+        return jsonify({'error': f'获取去背景设置失败: {e}'}), 500
+
+@app.route('/background/config', methods=['POST'])
+def save_background_config():
+    """保存去背景设置"""
+    try:
+        data = request.get_json() or {}
+        config = {
+            'saturation': max(0, min(200, int(data.get('saturation', 0)))),
+            'brightness': max(-50, min(50, int(data.get('brightness', 10)))),
+            'contrast': max(50, min(200, int(data.get('contrast', 130)))),
+            'background_strength': max(0, min(100, int(data.get('background_strength', 65)))),
+            'threshold_k': round(max(0.05, min(0.40, float(data.get('threshold_k', 0.18)))), 3),
+            'window_size': max(15, min(151, int(data.get('window_size', 51)))),
+            'denoise': max(0, min(3, int(data.get('denoise', 1)))),
+            'boldness': max(0, min(2, int(data.get('boldness', 0)))),
+            'perspective': bool(data.get('perspective', True))
+        }
+        if config['window_size'] % 2 == 0:
+            config['window_size'] += 1
+        if _save_background_config(config):
+            return jsonify({'success': True, 'config': config})
+        return jsonify({'error': '保存失败'}), 500
     except Exception as e:
         return jsonify({'error': f'保存失败: {e}'}), 500
 
