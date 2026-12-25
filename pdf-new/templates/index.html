@@ -709,7 +709,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <a href="/editor" class="nav-button">
+            <a id="manualEditorBtn" href="/editor" class="nav-button" title="手动编辑">
                 <i class="fas fa-edit"></i>
                 <span>手动编辑</span>
             </a>
@@ -914,6 +914,12 @@
                 .then(data => {
                     fileList = data.files || [];
                     renderFileList();
+                    const btn = document.getElementById('manualEditorBtn');
+                    if (btn) {
+                        const pdfFile = fileList.find(f => /\.pdf$/i.test(f.filename || ''));
+                        btn.href = pdfFile ? '/editor?filename=' + encodeURIComponent(pdfFile.filename) : '/editor';
+                        btn.title = pdfFile ? `打开已上传的 ${pdfFile.filename} 进行手动编辑` : '手动编辑（请先在编辑页上传PDF）';
+                    }
                 })
                 .catch(error => {
                     console.error('获取文件列表失败:', error);

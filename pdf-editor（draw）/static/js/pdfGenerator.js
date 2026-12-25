@@ -21,20 +21,19 @@ async function savePDF() {
                 JSON.stringify(AppState.fabricCanvas.toJSON(['selectable', 'evented']));
         }
         
-        // 使用jsPDF创建新PDF
+        // 使用jsPDF创建新PDF，单位使用PDF原生点(pt)，保持页面物理尺寸与原PDF一致
         const { jsPDF } = window.jspdf;
         
-        // 获取第一页尺寸来初始化PDF
+        // 获取第一页尺寸（PDF点）来初始化PDF
         const firstPage = await AppState.pdfDoc.getPage(AppState.pages[0].pageNumber);
-        const firstViewport = firstPage.getViewport({ scale: 1.5 });
-        
-        // 计算第一页PDF页面尺寸（转换为mm）
-        const firstPageWidth = firstViewport.width * 0.264583; // px to mm
-        const firstPageHeight = firstViewport.height * 0.264583;
+        const firstViewport = firstPage.getViewport({ scale: 1 });
+        const firstPageWidth = firstViewport.width;
+        const firstPageHeight = firstViewport.height;
+        const firstOrientation = firstPageWidth > firstPageHeight ? 'landscape' : 'portrait';
         
         const pdf = new jsPDF({
-            orientation: firstPageWidth > firstPageHeight ? 'landscape' : 'portrait',
-            unit: 'mm',
+            orientation: firstOrientation,
+            unit: 'pt',
             format: [firstPageWidth, firstPageHeight]
         });
         
@@ -42,13 +41,11 @@ async function savePDF() {
         for (let i = 0; i < AppState.pages.length; i++) {
             console.log(`处理第 ${i + 1}/${AppState.pages.length} 页...`);
             
-            // 获取当前页面的原始尺寸
+            // 获取当前页面的原始尺寸（PDF点，已包含页面旋转）
             const page = await AppState.pdfDoc.getPage(AppState.pages[i].pageNumber);
-            const viewport = page.getViewport({ scale: 1.5 });
-            
-            // 计算当前页面的尺寸（转换为mm）
-            const pageWidth = viewport.width * 0.264583;
-            const pageHeight = viewport.height * 0.264583;
+            const viewport = page.getViewport({ scale: 1 });
+            const pageWidth = viewport.width;
+            const pageHeight = viewport.height;
             
             // 确定页面方向
             const orientation = pageWidth > pageHeight ? 'landscape' : 'portrait';
@@ -61,14 +58,14 @@ async function savePDF() {
                 pdf.addPage([pageWidth, pageHeight], orientation);
             } else {
                 // 第一页：如果方向不匹配，需要调整
-                if (orientation !== (firstPageWidth > firstPageHeight ? 'landscape' : 'portrait')) {
+                if (orientation !== firstOrientation) {
                     pdf.deletePage(1);
                     pdf.addPage([pageWidth, pageHeight], orientation);
                 }
             }
             
-            // 添加图片（使用当前页面的实际尺寸）
-            pdf.addImage(pageImage, 'PNG', 0, 0, pageWidth, pageHeight, '', 'FAST');
+            // 添加图片（铺满与原始PDF完全一致的页面尺寸）
+            pdf.addImage(pageImage, 'PNG', 0, 0, pageWidth, pageHeight, undefined, 'FAST');
         }
         
         // 生成文件名
@@ -94,28 +91,36 @@ async function savePDF() {
 async function renderPageToImage(pageIndex) {
     return new Promise(async (resolve, reject) => {
         try {
-            // 创建临时canvas
-            const tempCanvas = document.createElement('canvas');
             const page = await AppState.pdfDoc.getPage(AppState.pages[pageIndex].pageNumber);
-            const scale = 1.5;
-            const viewport = page.getViewport({ scale: scale });
-            
-            tempCanvas.width = viewport.width;
-            tempCanvas.height = viewport.height;
+            const editorScale = typeof EDITOR_RENDER_SCALE !== 'undefined' ? EDITOR_RENDER_SCALE : 1.5;
+            const exportScale = typeof EXPORT_RENDER_SCALE !== 'undefined' ? EXPORT_RENDER_SCALE : 2.0;
+            const editorViewport = page.getViewport({ scale: editorScale });
+            const exportViewport = page.getViewport({ scale: exportScale });
+
+            // 按导出比例渲染原始PDF页面
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = Math.round(exportViewport.width);
+            tempCanvas.height = Math.round(exportViewport.height);
             const context = tempCanvas.getContext('2d');
+            context.fillStyle = '#ffffff';
+            context.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
             
             // 渲染PDF页面
             await page.render({
                 canvasContext: context,
-                viewport: viewport
+                viewport: exportViewport
             }).promise;
             
             // 如果该页面有编辑内容，叠加编辑层
             if (AppState.pages[pageIndex].fabricData) {
-                // 创建临时Fabric画布
+                // 创建临时Fabric画布：必须关闭高分屏缩放，否则画布像素会是CSS尺寸的
+                // devicePixelRatio 倍，直接 drawImage 会导致编辑层被放大、与底图错位
                 const tempFabricCanvas = new fabric.Canvas(document.createElement('canvas'), {
-                    width: viewport.width,
-                    height: viewport.height
+                    width: tempCanvas.width,
+                    height: tempCanvas.height,
+                    enableRetinaScaling: false,
+                    backgroundColor: 'transparent',
+                    renderOnAddRemove: false
                 });
                 
                 // 加载编辑数据
@@ -125,11 +130,12 @@ async function renderPageToImage(pageIndex) {
                     });
                 });
                 
-                // 渲染Fabric画布
+                // 将编辑对象的坐标系从编辑器比例等比映射到导出比例，确保位置与大小完全一致
+                tempFabricCanvas.setZoom(exportScale / editorScale);
                 tempFabricCanvas.renderAll();
                 
-                // 将Fabric画布内容叠加到临时canvas
-                context.drawImage(tempFabricCanvas.getElement(), 0, 0);
+                // 1:1 叠加编辑层（画布尺寸与导出页面画布完全一致）
+                context.drawImage(tempFabricCanvas.getElement(), 0, 0, tempCanvas.width, tempCanvas.height);
                 
                 // 清理临时Fabric画布
                 tempFabricCanvas.dispose();

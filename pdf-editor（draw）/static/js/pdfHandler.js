@@ -5,6 +5,11 @@
 // 配置PDF.js worker
 pdfjsLib.GlobalWorkerOptions.workerSrc = '/static/js/pdf.worker.min.js';
 
+// 编辑器逻辑坐标系缩放比例：所有Fabric编辑对象均使用该比例下的像素坐标
+// 导出PDF时按 EXPORT_RENDER_SCALE / EDITOR_RENDER_SCALE 等比映射，保证所见即所得
+const EDITOR_RENDER_SCALE = 1.5;
+const EXPORT_RENDER_SCALE = 2.0;  // 144 DPI，兼顾清晰度与文件体积
+
 // 滚动切换页面的防抖变量
 let scrollTimeout = null;
 let isScrollSwitching = false;
@@ -209,16 +214,21 @@ async function renderPageToEditor(index) {
     
     try {
         const page = await AppState.pdfDoc.getPage(AppState.pages[index].pageNumber);
-        const scale = 1.5;
+        const scale = EDITOR_RENDER_SCALE;
         const viewport = page.getViewport({ scale: scale });
+        // 底层PDF画布按设备像素比高清渲染，但CSS尺寸与Fabric逻辑画布完全一致
+        const dpr = window.devicePixelRatio || 1;
+        const renderViewport = page.getViewport({ scale: scale * dpr });
         
         // 获取画布元素
         const pdfCanvas = document.getElementById('pdfCanvas');
         const editCanvas = document.getElementById('editCanvas');
         
-        // 设置画布尺寸
-        pdfCanvas.width = viewport.width;
-        pdfCanvas.height = viewport.height;
+        // 设置画布尺寸（editCanvas 由 Fabric 管理，其逻辑尺寸为 viewport.width/height）
+        pdfCanvas.width = Math.round(renderViewport.width);
+        pdfCanvas.height = Math.round(renderViewport.height);
+        pdfCanvas.style.width = viewport.width + 'px';
+        pdfCanvas.style.height = viewport.height + 'px';
         editCanvas.width = viewport.width;
         editCanvas.height = viewport.height;
         
@@ -226,7 +236,7 @@ async function renderPageToEditor(index) {
         const context = pdfCanvas.getContext('2d');
         await page.render({
             canvasContext: context,
-            viewport: viewport
+            viewport: renderViewport
         }).promise;
         
         // 初始化或重置Fabric.js画布

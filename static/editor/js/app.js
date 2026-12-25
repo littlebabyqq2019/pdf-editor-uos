@@ -28,7 +28,39 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // 初始化快捷键
     initKeyboardShortcuts();
+
+    // 从主页面带入已上传的PDF，避免重复上传
+    const params = new URLSearchParams(window.location.search);
+    const sourceFilename = params.get('filename');
+    if (sourceFilename) {
+        loadUploadedPDF(sourceFilename);
+    }
 });
+
+/**
+ * 加载主页面已上传的PDF（当前会话）
+ */
+async function loadUploadedPDF(filename) {
+    showLoading(true);
+    try {
+        const response = await fetch('/editor/source?filename=' + encodeURIComponent(filename), {
+            cache: 'no-store'
+        });
+        if (!response.ok) {
+            const info = await response.json().catch(() => ({}));
+            throw new Error(info.error || `HTTP ${response.status}`);
+        }
+        const buffer = await response.arrayBuffer();
+        const file = new File([buffer], filename, { type: 'application/pdf' });
+        console.log('已带入主页面上传的PDF:', filename);
+        AppState.pdfFile = file;
+        await loadPDF(new Uint8Array(buffer));
+    } catch (error) {
+        console.error('带入已上传PDF失败:', error);
+        showLoading(false);
+        alert('无法加载主页面已上传的文件：' + error.message + '，请重新上传PDF。');
+    }
+}
 
 /**
  * 初始化事件监听器

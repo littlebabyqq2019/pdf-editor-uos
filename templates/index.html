@@ -858,7 +858,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <a href="/editor" class="nav-button" style="right: 160px;">
+            <a id="manualEditorBtn" href="/editor" class="nav-button" style="right: 160px;" title="手动编辑">
                 <i class="fas fa-edit"></i>
                 <span>手动编辑</span>
             </a>
@@ -1087,10 +1087,25 @@
                 .then(data => {
                     fileList = data.files || [];
                     renderFileList();
+                    updateManualEditorLink();
                 })
                 .catch(error => {
                     console.error('获取文件列表失败:', error);
                 });
+        }
+
+        // 将当前会话已上传的第一个PDF带入手动编辑页面，无需重复上传
+        function updateManualEditorLink() {
+            const btn = document.getElementById('manualEditorBtn');
+            if (!btn) return;
+            const pdfFile = fileList.find(f => /\.pdf$/i.test(f.filename || ''));
+            if (pdfFile) {
+                btn.href = '/editor?filename=' + encodeURIComponent(pdfFile.filename);
+                btn.title = `打开已上传的 ${pdfFile.filename} 进行手动编辑`;
+            } else {
+                btn.href = '/editor';
+                btn.title = '手动编辑（请先在编辑页上传PDF）';
+            }
         }
 
         function renderFileList() {

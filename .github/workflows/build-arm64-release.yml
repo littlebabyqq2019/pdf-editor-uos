@@ -2,20 +2,21 @@ name: Build Linux ARM64 executable
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-      - master
-    tags:
-      - 'v*'
-  pull_request:
-    paths:
-      - '.github/workflows/build-arm64-release.yml'
-      - 'linux_arm64.spec'
-      - 'requirements.txt'
-      - 'app.py'
-      - '.version'
-      - 'CHANGELOG_UOS.md'
+  # 暂不自动构建 UOS/ARM64 版本（Aspose.Words 不支持 arm64），仅保留手动触发
+  # push:
+  #   branches:
+  #     - main
+  #     - master
+  #   tags:
+  #     - 'v*'
+  # pull_request:
+  #   paths:
+  #     - '.github/workflows/build-arm64-release.yml'
+  #     - 'linux_arm64.spec'
+  #     - 'requirements.txt'
+  #     - 'app.py'
+  #     - '.version'
+  #     - 'CHANGELOG_UOS.md'
 
 permissions:
   contents: write

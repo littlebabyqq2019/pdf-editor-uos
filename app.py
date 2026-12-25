@@ -5,8 +5,8 @@ PDF编辑工具集成应用
 """
 
 # 版本信息
-VERSION = "1.5.0"
-VERSION_DATE = "2026-08-30"
+VERSION = "1.5.1"
+VERSION_DATE = "2026-12-25"
 
 from flask import Flask, render_template, request, jsonify, send_file, session, send_from_directory
 import os
@@ -234,7 +234,33 @@ def index():
 @app.route('/editor')
 def editor():
     """PDF编辑器页面"""
+    if 'session_id' not in session:
+        session['session_id'] = str(uuid.uuid4())
     return render_template('editor.html', version=VERSION, version_date=VERSION_DATE)
+
+# ========== 路由：编辑器加载主页面已上传的PDF ==========
+@app.route('/editor/source')
+def editor_source():
+    """从当前会话的上传目录读取PDF，避免在手动编辑页重复上传"""
+    try:
+        session_id = session.get('session_id')
+        if not session_id:
+            return jsonify({'error': '会话无效'}), 400
+
+        filename = os.path.basename(request.args.get('filename', ''))
+        if not filename or not _is_pdf(os.path.join(UPLOAD_FOLDER, session_id, filename)):
+            return jsonify({'error': '文件不存在或不是PDF'}), 404
+
+        upload_dir = os.path.realpath(os.path.join(UPLOAD_FOLDER, session_id))
+        file_path = os.path.realpath(os.path.join(upload_dir, filename))
+        if os.path.dirname(file_path) != upload_dir:
+            return jsonify({'error': '非法文件路径'}), 400
+
+        response = send_file(file_path, mimetype='application/pdf', as_attachment=False)
+        response.headers['Cache-Control'] = 'no-store'
+        return response
+    except Exception as e:
+        return jsonify({'error': f'读取文件失败: {str(e)}'}), 500
 
 # ========== 静态文件路由 ==========
 @app.route('/editor/static/<path:path>')
