@@ -652,7 +652,7 @@
         }
         /* 所有功能按钮统一无底色，仅通过图标颜色区分重点 */
         .buttons-grid .function-btn.primary,
-        .buttons-grid .function-btn.accent {
+        .buttons-grid .function-btn.primary {
             background: var(--surface);
             color: var(--text);
             border-color: var(--border);
@@ -660,11 +660,8 @@
         .buttons-grid .function-btn.primary i {
             color: var(--brand);
         }
-        .buttons-grid .function-btn.accent i {
-            color: var(--accent);
-        }
         .buttons-grid .function-btn.primary:hover,
-        .buttons-grid .function-btn.accent:hover {
+        .buttons-grid .function-btn.primary:hover {
             background: var(--brand-soft);
             border-color: var(--brand-border);
         }
@@ -1048,7 +1045,7 @@
                 <button class="function-btn pdf-to-image" onclick="convertPdfToImages()">
                     <i class="fas fa-images"></i> PDF转图片
                 </button>
-                <button class="function-btn accent remove-bg" onclick="processFiles('remove_background')" title="可在「设置 → 去背景设置」中调整参数与预设">
+                <button class="function-btn remove-bg" onclick="processFiles('remove_background')" title="可在「设置 → 去背景设置」中调整参数与预设">
                     <i class="fas fa-magic"></i> PDF去背景杂色
                 </button>
             </div>
