@@ -43,6 +43,7 @@ body {
     justify-content: center;
     padding: 10px 16px;
     background-color: var(--surface);
+    color: var(--text);
     border: 2px solid var(--border);
     border-radius: 8px;
     cursor: pointer;
@@ -68,6 +69,12 @@ body {
 
 .tool-btn svg {
     margin-bottom: 2px;
+}
+
+#zoomInput {
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
 }
 
 /* 页面预览项 */
